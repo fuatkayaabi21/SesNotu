@@ -1,0 +1,2 @@
+# SesNotu
+Konuşmaları transkipte çevirir.
