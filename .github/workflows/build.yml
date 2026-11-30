@@ -6,7 +6,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: ZIP Arşivini Aç
         run: |
@@ -20,7 +20,20 @@ jobs:
           git clone --depth 1 --branch v1.7.2 https://github.com/ggerganov/whisper.cpp.git whisperlib/src/main/cpp/whisper_src
           git clone --depth 1 --branch b4200 https://github.com/ggerganov/llama.cpp.git llamalib/src/main/cpp/llama_src
 
-      - uses: actions/setup-java@v4
+      - name: Sabit Debug Keystore Oluştur (Güncelleme Uyumlu)
+        run: |
+          mkdir -p app/keystore
+          if [ ! -f "app/keystore/sesnotu-fixed-debug.jks" ]; then
+            keytool -genkeypair -v \
+              -keystore app/keystore/sesnotu-fixed-debug.jks \
+              -storepass sesnotu2026 \
+              -alias sesnotu_key \
+              -keypass sesnotu2026 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=SesNotu, OU=Mobile, O=SesNotu, L=Diyarbakir, ST=TR, C=TR"
+          fi
+
+      - uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -29,11 +42,11 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Debug APK Derle (Asama 2)
+      - name: SesNotu v2.1 APK Derle
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SesNotu-Asama2-APK
+          name: SesNotu-v2.1-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
